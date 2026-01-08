@@ -88,4 +88,41 @@ router.post("/:id/like", auth, async (req, res) => {
   }
 });
 
+/* ========================
+   💬 ADD COMMENT
+======================== */
+router.post("/:id/comment", auth, async (req, res) => {
+  try {
+    const { text } = req.body;
+
+    if (!text || !text.trim()) {
+      return res.status(400).json({ message: "Comment text is required" });
+    }
+
+    const book = await Book.findById(req.params.id);
+    if (!book) {
+      return res.status(404).json({ message: "Book not found" });
+    }
+
+    book.comments.push({
+      user: req.user.id,
+      text,
+    });
+
+    await book.save();
+
+    // populate user name before sending back
+    await book.populate("comments.user", "name");
+
+    res.status(201).json({
+      message: "Comment added successfully",
+      comments: book.comments,
+    });
+  } catch (error) {
+    console.error("Add Comment Error:", error.message);
+    res.status(500).json({ message: "Comment failed" });
+  }
+});
+
+
 module.exports = router;

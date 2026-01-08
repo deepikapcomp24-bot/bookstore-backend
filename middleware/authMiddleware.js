@@ -6,36 +6,26 @@ const authMiddleware = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({
-        message: "Authorization denied. Token missing",
-      });
+      return res.status(401).json({ message: "Token missing" });
     }
 
     const token = authHeader.split(" ")[1];
-
-    // 🔑 Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-    /* =========================
-       ADMIN
-    ========================= */
+    /* ===== ADMIN ===== */
     if (decoded.role === "admin") {
       req.user = {
-        id: decoded.id, // ✅ FIXED
+        id: decoded.userId,   // ✅ FIX
         role: "admin",
       };
       return next();
     }
 
-    /* =========================
-       USER
-    ========================= */
-    const user = await User.findById(decoded.id).select("-password");
+    /* ===== USER ===== */
+    const user = await User.findById(decoded.userId).select("-password"); // ✅ FIX
 
     if (!user) {
-      return res.status(401).json({
-        message: "Authorization denied. User not found",
-      });
+      return res.status(401).json({ message: "User not found" });
     }
 
     req.user = {
@@ -47,10 +37,8 @@ const authMiddleware = async (req, res, next) => {
 
     next();
   } catch (error) {
-    console.error("🔥 Auth Middleware Error:", error.message);
-    return res.status(401).json({
-      message: "Invalid or expired token",
-    });
+    console.error("Auth error:", error.message);
+    res.status(401).json({ message: "Invalid token" });
   }
 };
 

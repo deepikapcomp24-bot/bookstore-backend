@@ -6,62 +6,47 @@ require("dotenv").config();
 const app = express();
 
 /* =========================
-   CORS Middleware
+   ✅ CORS (FIXED)
 ========================= */
-// Allow Vite frontend (localhost:5173) to call backend
+app.use(
+  cors({
+    origin: "http://localhost:5173",
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
-
-// Parse JSON body
+/* =========================
+   Body parser
+========================= */
 app.use(express.json());
 
 /* =========================
-   MongoDB Connection
+   MongoDB
 ========================= */
 mongoose
   .connect(process.env.MONGO_URI)
   .then(() => console.log("✅ MongoDB connected"))
-  .catch((err) => console.error("❌ MongoDB connection error:", err.message));
+  .catch((err) => console.error(err.message));
 
 /* =========================
    Routes
 ========================= */
-app.use("/api/auth", require("./routes/auth"));           // Auth: login/register
-app.use("/api/books", require("./routes/books"));        // Books
-app.use("/api/users", require("./routes/users"));        // Users/Profile/Admin
-app.use("/api/rentals", require("./routes/rentalRoutes"));// Rentals (User)
-app.use("/api/admin/rentals", require("./routes/adminRentalRoutes")); // Rentals (Admin)
+app.use("/api/auth", require("./routes/auth"));
+app.use("/api/users", require("./routes/users"));
+app.use("/api/books", require("./routes/books"));
+app.use("/api/rentals", require("./routes/rentalRoutes"));
+app.use("/api/admin/rentals", require("./routes/adminRentalRoutes"));
 
 /* =========================
-   Health Check
+   Health
 ========================= */
-app.get("/", (req, res) => res.send("📚 Bookstore API is running..."));
-
-app.get("/health", (req, res) =>
-  res.json({ status: "OK", serverTime: new Date() })
+app.get("/", (req, res) =>
+  res.send("📚 Bookstore API is running...")
 );
 
-/* =========================
-   404 Handler
-========================= */
-app.use((req, res) =>
-  res.status(404).json({ success: false, message: "Route not found" })
-);
-
-/* =========================
-   Global Error Handler
-========================= */
-app.use((err, req, res, next) => {
-  console.error("🔥 Server Error:", err.stack);
-  res.status(500).json({
-    success: false,
-    message: err.message || "Internal Server Error",
-  });
-});
-
-/* =========================
-   Start Server
-========================= */
-const PORT = process.env.PORT || 5000;
+const PORT = 5000;
 app.listen(PORT, () => {
   console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

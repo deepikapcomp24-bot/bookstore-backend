@@ -50,6 +50,11 @@ router.post("/register", async (req, res) => {
         id: user._id,
         role: user.role,
         email: user.email,
+        name: user.name,
+        place: user.place,
+        age: user.age,
+        education: user.education,
+        phone: user.phone,
       },
     });
   } catch (error) {
@@ -73,7 +78,7 @@ router.post("/login", async (req, res) => {
           role: "admin",
         },
         process.env.JWT_SECRET,
-        { expiresIn: "1d" }
+        { expiresIn: "7d" }
       );
 
       return res.status(200).json({
@@ -104,7 +109,7 @@ router.post("/login", async (req, res) => {
         role: user.role,
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1d" }
+      { expiresIn: "7d" }
     );
 
     res.status(200).json({
@@ -113,7 +118,7 @@ router.post("/login", async (req, res) => {
         id: user._id,
         role: user.role,
         email: user.email,
-        name: user.name,
+        name: user.name
       },
     });
   } catch (error) {
